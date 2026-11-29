@@ -8,37 +8,7 @@ A personal health data platform that brings sleep, activity, nutrition, self-ent
 
 ## Data flow
 
-```mermaid
-flowchart LR
-    subgraph sources["Sources"]
-        garmin["Garmin<br/>Personal API"]
-        apple["Apple Health<br/>(Lifesum, weight, blood pressure)"]
-        lab["Lab results<br/>(CSV)"]
-    end
 
-    phone["Phone"]
-
-    subgraph homebox["Home server: Debian, reachable only via Tailscale"]
-        fetch["Garmin connector<br/>(systemd timer, daily)"]
-        ingest["FastAPI ingest endpoint"]
-        raw[("data/raw/<br/>immutable files")]
-        dbt["dbt-duckdb<br/>staging → marts"]
-        db[("DuckDB")]
-        web["Web app<br/>behind login"]
-        analysis["Analysis<br/>(Python statistics)"]
-        llm["Language model<br/>phrases the results"]
-    end
-
-    garmin -->|"pull"| fetch --> raw
-    apple -->|"Health Auto Export, POST JSON"| ingest --> raw
-    lab --> raw
-    phone -->|"view and enter data"| web
-    web -->|"manual entries"| raw
-    raw --> dbt --> db
-    db --> web
-    db --> analysis --> llm
-    llm -.->|"weekly comment"| phone
-```
 
 Two principles shape the design:
 
